@@ -9,12 +9,12 @@ namespace neuro {
 class Neuron {
 private:
     std::string id_;
-    Soma* soma_ = nullptr;
     std::vector<std::unique_ptr<Compartment>> parts_;
+
 public:
     Neuron(const std::string& id, std::unique_ptr<Soma> soma)
-        : id_(id), soma_(soma.get()) {
-        parts_.push_back(std::move(soma));
+        : id_(id) {
+        parts_.push_back(std::move(soma));   
     }
 
     void addPart(std::unique_ptr<Compartment> part) {
@@ -22,13 +22,20 @@ public:
     }
 
     void update(double dt) {
-        for (auto& p : parts_) {
+        for (auto& p : parts_)
             p->update(dt, 0.0);
-        }
     }
 
     std::string getId() const { return id_; }
-    Soma* getSoma() const { return soma_; }
+
+
+    Soma* getSoma() const {
+        for (const auto& p : parts_) {
+            if (auto* s = dynamic_cast<Soma*>(p.get()))
+                return s;
+        }
+        return nullptr;
+    }
 };
 
 }
